@@ -1,163 +1,317 @@
 <!doctype html>
 <html lang="en">
   <head>
-    
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE-edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script
-      type="module"
-      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
-    ></script>
-    <script
-      nomodule
-      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
-    ></script>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const savedScheme = localStorage.getItem("color-scheme");
+        if (savedScheme === "light" || savedScheme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        }
+      } catch {}
+    </script>
+    <title>SPEAKPRO | Real-Time Language Translator</title>
     <link rel="stylesheet" href="styles/style.css" />
-    <title>SPEAKPRO</title>
   </head>
   <body>
-    <!-- <p><a href="voice.html">HTML Images</a></p> -->
-    <div class="mode">
-      <label class="toggle" for="dark-mode-btn">
-        <div class="toggle-track">
-          <input type="checkbox" class="toggle-checkbox" id="dark-mode-btn" />
-          <span class="toggle-thumb"></span>
-          <img src="images/sun.png" alt="" />
-          <img src="images/moon.png" alt="" />
-        </div>
-      </label>
-    </div>
-    <div class="container">
-      <div class="card input-wrapper">
-        <div class="from">
-          <span class="heading">From :</span>
-          <div class="dropdown-container" id="input-language">
-            <div class="dropdown-toggle">
-              <ion-icon name="globe-outline"></ion-icon>
-              <span class="selected" data-value="auto">Auto Detect</span>
-              <ion-icon name="chevron-down-outline"></ion-icon>
-             
+    <a href="#main-translator" class="skip-link visually-hidden">Skip to translator</a>
 
-            </div>
-            <ul class="dropdown-menu">
-              <li class="option active">DropDown Menu Item 1</li>
-              <li class="option">DropDown Menu Item 2</li>
-              <img src="copy.svg" alt="" id="copy">
-              <!-- <p><a href="voice.html">HTML Images</a></p> -->
-              <!-- <button id="speak-btn">
-                <ion-icon name="volume-high-outline"></ion-icon>
-              </button> -->
-              
-            </ul>
-
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 8 6 6" />
+              <path d="m4 14 6-6 2-3" />
+              <path d="M2 5h12" />
+              <path d="M7 2h1" />
+              <path d="m22 22-5-10-5 10" />
+              <path d="M14 18h6" />
+            </svg>
+          </div>
+          <div>
+            <h1>SPEAKPRO</h1>
+            <p class="tagline">Instant multi-language text, voice &amp; document translator</p>
           </div>
         </div>
-        <div class="text-area">
-          <textarea id="input-text" cols="30" rows="10" placeholder="Enter your text here"></textarea>
-          <div class="chars"><span id="input-chars">0</span> / 5000</div>
-      </div>
-      
-      <!-- Speech Buttons (New Placement) -->
-      <div class="speech-buttons">
-          <button class="speak-btn" onclick="startListening()">
-              <ion-icon name="mic-outline"></ion-icon> Speak
-          </button>
-          <button class="reply-btn" onclick="speakText()">
-              <ion-icon name="volume-high-outline"></ion-icon> Reply
-          </button>
-      </div>
-      
-        <div class="card-bottom">
-          <p>Or choose your document!</p>
-          <label for="upload-document">
-            <span id="upload-title">Choose File</span>
-            <ion-icon name="cloud-upload-outline"></ion-icon>
-            <input type="file" id="upload-document" hidden />
-            <img src="copy.svg" alt="" id="copy">
-              <!-- <img src="speaker.svg" alt="" id="speaker"> -->
-              <!-- <button id="speak-btn">
-                <ion-icon name="volume-high-outline"></ion-icon>
-              </button> -->
-              
-              
-          </label>
-          <!-- <button id="speak-btn">
-            <!-- <ion-icon name="volume-high-outline"></ion-icon> -->
-          </button> -->
 
-           </div class="icons">
-         <!-- <span class="bx bx-volume-full"></span> -->
-       
-      </div>
+        <div class="header-actions">
+          <button
+            type="button"
+            id="history-toggle-btn"
+            class="icon-text-btn"
+            aria-expanded="false"
+            aria-controls="history-panel"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>History</span>
+            <span id="history-count" class="badge-count">0</span>
+          </button>
 
-      <div class="center">
-        <div class="swap-position">
-          <ion-icon name="swap-horizontal-outline"></ion-icon>
-          
+          <button type="button" id="theme-toggle-btn" class="theme-toggle-btn">
+            <span class="theme-option theme-to-dark">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="theme-label">Dark</span>
+              <span class="visually-hidden">Switch to dark theme</span>
+            </span>
+            <span class="theme-option theme-to-light">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <span class="theme-label">Light</span>
+              <span class="visually-hidden">Switch to light theme</span>
+            </span>
+          </button>
         </div>
       </div>
+    </header>
 
-      <div class="card output-wrapper">
-        <div class="to">
-          <span class="heading">To :</span>
-          <div class="dropdown-container" id="output-language">
-            <div class="dropdown-toggle">
-              <ion-icon name="globe-outline"></ion-icon>
-              <span class="selected" data-value="en">Englsih</span>
-              <ion-icon name="chevron-down-outline"></ion-icon>
+    <main id="main-translator" tabindex="-1" class="app-main">
+      <!-- Quick Phrasebook -->
+      <section class="phrase-bar" aria-label="Quick phrases">
+        <span class="phrase-bar-label">Quick phrases:</span>
+        <div class="phrase-chips">
+          <button type="button" class="phrase-chip" data-phrase="Hello! How are you doing today?">Greeting</button>
+          <button type="button" class="phrase-chip" data-phrase="Could you please tell me the way to the nearest station?">Directions</button>
+          <button type="button" class="phrase-chip" data-phrase="I would like to see the menu and order vegetarian food, please.">Dining</button>
+          <button type="button" class="phrase-chip" data-phrase="Thank you very much for your help!">Thank you</button>
+          <button type="button" class="phrase-chip" data-phrase="Where can I find a pharmacy or medical clinic nearby?">Medical</button>
+        </div>
+      </section>
+
+      <!-- Translator Workspace -->
+      <section class="translator-grid" aria-label="Translation workspace">
+        <!-- Source Card -->
+        <div class="card input-card">
+          <div class="card-header">
+            <label for="input-language-select" class="field-label">From</label>
+            <div class="select-wrap">
+              <select id="input-language-select" name="source-language" class="lang-select">
+                <button>
+                  <selectedcontent></selectedcontent>
+                </button>
+              </select>
             </div>
-            <ul class="dropdown-menu">
-              <li class="option active">DropDown Menu Item 1</li>
-              <li class="option">DropDown Menu Item 2</li>
-            </ul>
+            <span id="detected-badge" class="detected-badge" hidden></span>
+          </div>
+
+          <div class="editor-wrap">
+            <label for="input-text" class="visually-hidden">Source text to translate</label>
+            <textarea
+              id="input-text"
+              rows="8"
+              maxlength="5000"
+              placeholder="Type, paste, speak, or upload a text document..."
+            ></textarea>
+
+            <div class="editor-meta">
+              <div class="meta-stats">
+                <span><strong id="input-chars">0</strong> / 5000 chars</span>
+                <span aria-hidden="true">&middot;</span>
+                <span><strong id="input-words">0</strong> words</span>
+              </div>
+              <div class="mini-actions">
+                <button type="button" id="paste-btn" class="ghost-btn" title="Paste from clipboard">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  </svg>
+                  <span>Paste</span>
+                </button>
+                <button type="button" id="clear-btn" class="ghost-btn" title="Clear input text">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                  <span>Clear</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-toolbar">
+            <div class="toolbar-group">
+              <button type="button" id="mic-btn" class="action-btn primary-tint" aria-pressed="false">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" x2="12" y1="19" y2="22" />
+                </svg>
+                <span id="mic-label">Speak</span>
+              </button>
+
+              <button type="button" id="speak-input-btn" class="action-btn">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span>Listen</span>
+              </button>
+            </div>
+
+            <label for="upload-document" class="upload-label">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" x2="12" y1="3" y2="15" />
+              </svg>
+              <span id="upload-title">Upload .txt / .md</span>
+              <input
+                type="file"
+                id="upload-document"
+                accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json"
+                class="visually-hidden"
+              />
+            </label>
           </div>
         </div>
-        <textarea
-          id="output-text"
-          cols="30"
-          rows="10"
-          placeholder="Translated text will appear here"
-          disabled
-        
-      
-        ></textarea>
-        <!-- <button class="reply-btn" onclick="speakText()">
-          <ion-icon name="volume-high-outline"></ion-icon> Reply
-      </button> -->
-        <div class="card-bottom">
-          <p>Download as a document!</p>
-          <button id="download-btn">
-            <span>Download</span>
-            <ion-icon name="cloud-download-outline"></ion-icon>
+
+        <!-- Swap Control -->
+        <div class="swap-column">
+          <button
+            type="button"
+            id="swap-btn"
+            class="swap-btn"
+            aria-label="Swap source and target languages"
+            title="Swap languages (Ctrl+Shift+S)"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3 4 7l4 4" />
+              <path d="M4 7h16" />
+              <path d="m16 21 4-4-4-4" />
+              <path d="M20 17H4" />
+            </svg>
           </button>
         </div>
 
-      </div>
-    </div>
+        <!-- Output Card -->
+        <div class="card output-card">
+          <div class="card-header">
+            <label for="output-language-select" class="field-label">To</label>
+            <div class="select-wrap">
+              <select id="output-language-select" name="target-language" class="lang-select">
+                <button>
+                  <selectedcontent></selectedcontent>
+                </button>
+              </select>
+            </div>
+            <span id="translate-status" class="status-pill" aria-live="polite">Ready</span>
+          </div>
+
+          <div class="editor-wrap">
+            <label for="output-text" class="visually-hidden">Translated text</label>
+            <textarea
+              id="output-text"
+              rows="8"
+              readonly
+              placeholder="Translation will appear here..."
+            ></textarea>
+
+            <div id="translit-line" class="translit-line" hidden></div>
+
+            <div class="editor-meta">
+              <div class="meta-stats">
+                <span><strong id="output-chars">0</strong> chars</span>
+              </div>
+              <div class="mini-actions">
+                <button type="button" id="favorite-btn" class="ghost-btn" title="Save translation to history">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                  <span>Save</span>
+                </button>
+                <button type="button" id="copy-btn" class="ghost-btn" title="Copy translation (Ctrl+Shift+C)">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                  <span id="copy-label">Copy</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-toolbar">
+            <div class="toolbar-group">
+              <button type="button" id="speak-output-btn" class="action-btn primary-tint">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span>Reply</span>
+              </button>
+
+              <label for="speech-rate" class="rate-label">
+                <span>Speed</span>
+                <select id="speech-rate" name="speech-rate" class="rate-select">
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.25">1.25x</option>
+                </select>
+              </label>
+            </div>
+
+            <button type="button" id="download-btn" class="action-btn">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+              <span>Download .txt</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- History Panel -->
+      <aside id="history-panel" class="history-panel" hidden aria-label="Translation history">
+        <div class="history-header">
+          <div>
+            <h2>Translation History</h2>
+            <p class="history-sub">Stored locally in your browser. Click any entry to reload it.</p>
+          </div>
+          <div class="history-controls">
+            <label for="history-search" class="visually-hidden">Search history</label>
+            <input type="search" id="history-search" placeholder="Search history..." class="history-search" />
+            <button type="button" id="clear-history-btn" class="ghost-btn danger-text">Clear all</button>
+          </div>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+        <p id="history-empty" class="history-empty">No saved translations yet. Translate text or click Save to build your history.</p>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Shortcuts: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> translate &middot;
+        <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> swap &middot;
+        <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copy
+      </p>
+    </footer>
+
+    <!-- Screen-reader live region fallback + Toast notification region -->
+    <p class="visually-hidden">Status notifications</p>
+    <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <div id="toast-region" class="toast-region" role="region" aria-label="Notifications"></div>
 
     <script src="script/languages.js"></script>
     <script src="script/script.js"></script>
-    <script>
-      let spokenText = "";
-
-      function startListening() {
-          let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-          recognition.lang = "en-US";
-
-          recognition.onresult = function(event) {
-              spokenText = event.results[0][0].transcript;
-              document.getElementById("input-text").value = spokenText;
-          };
-
-          recognition.start();
-      }
-
-      function speakText() {
-          let updatedText = document.getElementById("input-text").value;
-          let speech = new SpeechSynthesisUtterance(updatedText);
-          speechSynthesis.speak(speech);
-      }
-  </script>
   </body>
 </html>
